@@ -181,7 +181,7 @@ export function globalProgress(tasks: ProgressTask[], evals: ProgressEvaluation[
 // Rythme : ce qui est fait vs ce qui était prévu JUSQU'À AUJOURD'HUI
 // ---------------------------------------------------------------------------
 export interface Pace {
-  /** minutes prévues jusqu'à aujourd'hui inclus */
+  /** minutes prévues AVANT aujourd'hui (les tâches du jour ne comptent pas encore) */
   expectedMinutes: number;
   /** minutes terminées parmi les tâches prévues jusqu'à aujourd'hui */
   doneMinutes: number;
@@ -195,7 +195,7 @@ export interface Pace {
 export function pace(startDate: string, today: string, tasks: ProgressTask[]): Pace {
   const due = tasks.filter((t) => {
     const d = taskPlannedDate(startDate, t);
-    return d !== null && d <= today;
+    return d !== null && d < today;
   });
   const expectedMinutes = due.reduce((s, t) => s + t.estimatedMinutes, 0);
   const doneMinutes = due.filter((t) => t.status === "done").reduce((s, t) => s + t.estimatedMinutes, 0);
@@ -203,7 +203,7 @@ export function pace(startDate: string, today: string, tasks: ProgressTask[]): P
   const aheadMinutes = tasks
     .filter((t) => {
       const d = taskPlannedDate(startDate, t);
-      return d !== null && d > today && t.status === "done";
+      return d !== null && d >= today && t.status === "done";
     })
     .reduce((s, t) => s + t.estimatedMinutes, 0);
   if (expectedMinutes === 0) {
@@ -237,7 +237,8 @@ export function remainingEstimate(
   const studyDays = Math.ceil(remainingMinutes / perDay);
   const perWeek = Math.min(7, Math.max(1, daysPerWeek));
   const calendarDays = Math.ceil((studyDays / perWeek) * 7);
-  return { remainingMinutes, studyDays, calendarDays, estimatedEndDate: addDays(today, calendarDays) };
+  // aujourd'hui compte comme premier jour d'étude
+  return { remainingMinutes, studyDays, calendarDays, estimatedEndDate: addDays(today, Math.max(0, calendarDays - 1)) };
 }
 
 // ---------------------------------------------------------------------------

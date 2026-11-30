@@ -61,3 +61,12 @@ export const SKILL_LEVEL_TONE: Record<keyof typeof SKILL_LEVEL_LABEL, Tone> = {
 };
 
 export const DAY_NAMES = ["Jour 1", "Jour 2", "Jour 3", "Jour 4", "Jour 5", "Jour 6", "Repos"];
+
+export const JOURNAL_FIELDS = [
+  { name: "learned", label: "Ce que j'ai appris" },
+  { name: "achieved", label: "Ce que j'ai réussi à faire" },
+  { name: "difficulties", label: "Difficultés rencontrées" },
+  { name: "mistakes", label: "Erreurs importantes" },
+  { name: "toReview", label: "Notions à revoir" },
+  { name: "observations", label: "Observations personnelles" },
+] as const;

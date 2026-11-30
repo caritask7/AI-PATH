@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Pause, Play, Trash2 } from "lucide-react";
 import { deleteSession, deleteTask, logSession, saveTaskNotes, setTaskStatus } from "@/lib/actions/tasks";
 import { initialState } from "@/lib/actions/common";
@@ -12,8 +12,7 @@ import { cn } from "@/lib/utils";
 
 export function StatusPicker({ id, status }: { id: number; status: TaskStatusValue }) {
   const [pending, start] = useTransition();
-  const [current, setCurrent] = useState(status);
-  useEffect(() => setCurrent(status), [status]);
+  const [current, setCurrent] = useOptimistic(status);
   return (
     <div role="radiogroup" aria-label="Statut de la tâche" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-bg-subtle p-1 sm:grid-cols-4">
       {TASK_STATUSES.map((s) => (
@@ -66,10 +65,7 @@ export function TimeLogger({ taskId, today }: { taskId: number | null; today: st
   }, [running]);
 
   useEffect(() => {
-    if (state.ok) {
-      formRef.current?.reset();
-      setSeconds(0);
-    }
+    if (state.ok) formRef.current?.reset();
   }, [state]);
 
   function stopTimer() {
@@ -95,7 +91,16 @@ export function TimeLogger({ taskId, today }: { taskId: number | null; today: st
           </Button>
         )}
       </div>
-      <form ref={formRef} action={action} className="space-y-3" noValidate>
+      <form
+        ref={formRef}
+        action={action}
+        onSubmit={() => {
+          setRunning(false);
+          setSeconds(0);
+        }}
+        className="space-y-3"
+        noValidate
+      >
         {taskId !== null && <input type="hidden" name="taskId" value={taskId} />}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Minutes" htmlFor="minutes" error={fe.minutes}>

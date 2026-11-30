@@ -87,15 +87,25 @@ describe("progression d'un module", () => {
 });
 
 describe("rythme", () => {
-  it("ne compte que les tâches prévues jusqu'à aujourd'hui", () => {
+  it("ne compte que les tâches prévues avant aujourd'hui", () => {
     const tasks = weekTasks(1);
-    // jour 2 : 6 tâches prévues (jours 1 et 2), dont 3 faites
+    // jour 2 : seules les 3 tâches du jour 1 étaient dues ; elles sont faites
     tasks.slice(0, 3).forEach((t) => (t.status = "done"));
     const p = pace(START, "2026-01-06", tasks);
-    expect(p.expectedMinutes).toBe(360);
+    expect(p.expectedMinutes).toBe(180);
     expect(p.doneMinutes).toBe(180);
     expect(p.overdueCount).toBe(0); // les tâches du jour même ne sont pas en retard
+    expect(p.status).toBe("on_track");
+  });
+
+  it("est en retard quand des tâches passées ne sont pas faites", () => {
+    const p = pace(START, "2026-01-08", weekTasks(1));
+    expect(p.expectedMinutes).toBe(540);
     expect(p.status).toBe("behind");
+  });
+
+  it("n'est pas en retard le premier jour au matin", () => {
+    expect(pace(START, START, weekTasks(1)).status).toBe("not_started");
   });
 
   it("signale l'absence de retard avant le début du programme", () => {
@@ -168,6 +178,7 @@ describe("estimations et historique", () => {
     expect(r.remainingMinutes).toBe(1080);
     expect(r.studyDays).toBe(6);
     expect(r.calendarDays).toBe(7);
+    expect(r.estimatedEndDate).toBe("2026-01-11"); // = fin de la semaine 1
   });
 
   it("agrège les minutes par semaine", () => {
