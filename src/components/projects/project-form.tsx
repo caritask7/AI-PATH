@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { initialState, type ActionState } from "@/lib/actions/common";
+import { useActionForm } from "@/components/ui/use-action-form";
+import type { ActionState } from "@/lib/actions/common";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { PROJECT_STATUSES, PROJECT_STATUS_LABEL } from "@/lib/labels";
@@ -28,10 +28,10 @@ export function ProjectForm({
   values: ProjectFormValues;
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useActionForm(action);
   const fe = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Field label="Nom" htmlFor="name" error={fe.name}>
         <Input id="name" name="name" defaultValue={values.name} required maxLength={200} />
       </Field>
@@ -74,7 +74,7 @@ export function ProjectForm({
       </Field>
       {state.error && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{state.error}</p>}
       {state.ok && state.message && <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">{state.message}</p>}
-      <SubmitButton pendingText="Enregistrement…">{submitLabel}</SubmitButton>
+      <SubmitButton pending={pending} pendingText="Enregistrement…">{submitLabel}</SubmitButton>
     </form>
   );
 }

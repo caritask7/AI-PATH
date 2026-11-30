@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionForm } from "@/components/ui/use-action-form";
+import { useTransition } from "react";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { deleteJournalEntry } from "@/lib/actions/journal";
-import { initialState, type ActionState } from "@/lib/actions/common";
+import type { ActionState } from "@/lib/actions/common";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -24,10 +25,10 @@ export function JournalForm({
   submitLabel: string;
   maxDate: string;
 }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useActionForm(action);
   const fe = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Field label="Date" htmlFor="entryDate" error={fe.entryDate} className="max-w-48">
         <Input id="entryDate" name="entryDate" type="date" defaultValue={values.entryDate} max={maxDate} required />
       </Field>
@@ -40,7 +41,7 @@ export function JournalForm({
       </div>
       {state.error && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{state.error}</p>}
       <div className="flex gap-2">
-        <SubmitButton pendingText="Enregistrement…">{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending} pendingText="Enregistrement…">{submitLabel}</SubmitButton>
         <Link href="/journal" className={buttonClass("ghost")}>
           Annuler
         </Link>

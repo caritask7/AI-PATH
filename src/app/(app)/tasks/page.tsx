@@ -17,6 +17,7 @@ const VIEWS = [
   { key: "week", label: "Cette semaine" },
   { key: "all", label: "Toutes" },
   { key: "overdue", label: "En retard" },
+  { key: "unscheduled", label: "Non planifiées" },
   { key: "done", label: "Terminées" },
 ] as const;
 type ViewKey = (typeof VIEWS)[number]["key"];
@@ -49,6 +50,7 @@ export default async function TasksPage(props: PageProps<"/tasks">) {
   if (view === "week") list = list.filter((t) => t.plannedDate !== null && t.plannedDate >= range.start && t.plannedDate <= range.end);
   if (view === "overdue") list = list.filter((t) => t.plannedDate !== null && t.status !== "done" && t.plannedDate < today);
   if (view === "done") list = list.filter((t) => t.status === "done");
+  if (view === "unscheduled") list = list.filter((t) => t.plannedDate === null);
   if (view !== "done" && !settings.showCompleted && view !== "today") list = list.filter((t) => t.status !== "done");
 
   if (filters.module) list = list.filter((t) => String(t.moduleNumber) === filters.module);
@@ -158,7 +160,7 @@ export default async function TasksPage(props: PageProps<"/tasks">) {
         </Card>
       ) : (
         <EmptyState
-          title={view === "today" ? "Aucune tâche aujourd'hui" : view === "overdue" ? "Aucune tâche en retard 🎉" : "Aucune tâche"}
+          title={view === "today" ? "Aucune tâche aujourd'hui" : view === "overdue" ? "Aucune tâche en retard 🎉" : view === "unscheduled" ? "Aucune tâche non planifiée" : "Aucune tâche"}
           description={activeFilters ? "Aucune tâche ne correspond à ces filtres." : view === "today" ? "Jour de repos ou programme pas encore commencé." : undefined}
           action={view === "today" ? <ButtonLink href="/tasks?view=week" variant="secondary" size="sm">Voir la semaine</ButtonLink> : undefined}
         />

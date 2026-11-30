@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionForm } from "@/components/ui/use-action-form";
 import { resetProgram, updateSettings } from "@/lib/actions/settings";
-import { initialState } from "@/lib/actions/common";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -11,10 +10,10 @@ export function SettingsForm({
 }: {
   values: { displayName: string; goal: string; startDate: string; dailyHours: number; daysPerWeek: number; showCompleted: boolean };
 }) {
-  const [state, action] = useActionState(updateSettings, initialState);
+  const { state, onSubmit, pending } = useActionForm(updateSettings);
   const fe = state.fieldErrors ?? {};
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Field label="Prénom (affiché sur le dashboard)" htmlFor="displayName" error={fe.displayName}>
         <Input id="displayName" name="displayName" defaultValue={values.displayName} maxLength={80} />
       </Field>
@@ -44,15 +43,15 @@ export function SettingsForm({
       </label>
       {state.error && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{state.error}</p>}
       {state.ok && state.message && <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">{state.message}</p>}
-      <SubmitButton pendingText="Enregistrement…">Enregistrer</SubmitButton>
+      <SubmitButton pending={pending} pendingText="Enregistrement…">Enregistrer</SubmitButton>
     </form>
   );
 }
 
 export function ResetForm() {
-  const [state, action] = useActionState(resetProgram, initialState);
+  const { state, onSubmit, pending } = useActionForm(resetProgram);
   return (
-    <form action={action} className="space-y-3">
+    <form onSubmit={onSubmit} className="space-y-3">
       <Field
         label="Tape RÉINITIALISER pour confirmer"
         htmlFor="confirm"
@@ -61,7 +60,7 @@ export function ResetForm() {
         <Input id="confirm" name="confirm" autoComplete="off" className="max-w-xs" />
       </Field>
       {state.ok && state.message && <p role="status" className="text-sm text-success">{state.message}</p>}
-      <SubmitButton variant="danger" pendingText="Réinitialisation…">
+      <SubmitButton pending={pending} variant="danger" pendingText="Réinitialisation…">
         Réinitialiser le programme
       </SubmitButton>
     </form>

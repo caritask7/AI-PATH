@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionForm } from "@/components/ui/use-action-form";
 import Link from "next/link";
-import { initialState, type ActionState } from "@/lib/actions/common";
+import type { ActionState } from "@/lib/actions/common";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { buttonClass } from "@/components/ui/button";
@@ -34,10 +34,10 @@ export function TaskForm({
   submitLabel: string;
   cancelHref: string;
 }) {
-  const [state, formAction] = useActionState(action, initialState);
+  const { state, onSubmit, pending } = useActionForm(action);
   const fe = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <Field label="Titre" htmlFor="title" error={fe.title}>
         <Input id="title" name="title" defaultValue={values.title} required maxLength={200} />
       </Field>
@@ -118,7 +118,7 @@ export function TaskForm({
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <SubmitButton pendingText="Enregistrement…">{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending} pendingText="Enregistrement…">{submitLabel}</SubmitButton>
         <Link href={cancelHref} className={buttonClass("ghost")}>
           Annuler
         </Link>

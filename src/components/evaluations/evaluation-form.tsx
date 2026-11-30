@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionForm } from "@/components/ui/use-action-form";
+import { useState } from "react";
 import { submitEvaluation } from "@/lib/actions/evaluations";
-import { initialState } from "@/lib/actions/common";
 import { Textarea } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { RichText } from "@/components/ui/rich-text";
@@ -22,12 +22,12 @@ export function EvaluationForm({
   questions: Q[];
   practical: { instructions: string; criteria: string[] };
 }) {
-  const [state, action] = useActionState(submitEvaluation.bind(null, evaluationId), initialState);
+  const { state, onSubmit, pending } = useActionForm(submitEvaluation.bind(null, evaluationId));
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const answered = Object.keys(answers).length;
 
   return (
-    <form action={action} className="space-y-8">
+    <form onSubmit={onSubmit} className="space-y-8">
       <section aria-labelledby="qcm-title">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 id="qcm-title" className="text-sm font-semibold">
@@ -109,7 +109,7 @@ export function EvaluationForm({
           {state.error}
         </p>
       )}
-      <SubmitButton pendingText="Correction…" className="w-full sm:w-auto">
+      <SubmitButton pending={pending} pendingText="Correction…" className="w-full sm:w-auto">
         Valider et voir mon score
       </SubmitButton>
     </form>

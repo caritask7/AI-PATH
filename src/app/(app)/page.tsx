@@ -158,7 +158,7 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Aujourd'hui */}
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2" role="region" aria-label="Tâches du jour">
           <CardHeader>
             <div>
               <CardTitle>Aujourd&apos;hui</CardTitle>
